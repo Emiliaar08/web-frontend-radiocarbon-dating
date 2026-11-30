@@ -17,9 +17,9 @@
 
 body {
   margin: 0;
-  min-width: 464px;
+  min-width: 320px;
   min-height: 100vh;
-  padding: 24px 12px;
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,8 +30,9 @@ body {
 }
 
 #root {
-  width: 440px;
-  flex-shrink: 0;
+  width: 100%;
+  max-width: 1120px;
+  min-width: 0;
   display: flex;
   justify-content: center;
 }
@@ -51,11 +52,11 @@ input:focus-visible {
 
 .remains-app {
   position: relative;
-  width: 440px;
-  height: 956px;
-  flex-shrink: 0;
+  width: 100%;
+  height: calc(100dvh - 32px);
+  min-height: 560px;
   overflow: hidden;
-  border-radius: 62px;
+  border-radius: 32px;
   background: #fff;
 }
 
@@ -201,11 +202,11 @@ input:focus-visible {
   bottom: 104px;
   left: 20px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: max-content;
   align-content: start;
   align-items: start;
-  gap: 24px 26px;
+  gap: 24px;
   overflow-y: auto;
   padding: 4px 2px 12px;
   scrollbar-width: thin;
@@ -473,6 +474,8 @@ input:focus-visible {
   right: 20px;
   bottom: 16px;
   left: 20px;
+  max-width: 560px;
+  margin: 0 auto;
   z-index: 10;
   display: block;
   height: 55px;
@@ -638,8 +641,17 @@ input:focus-visible {
   scrollbar-width: thin;
 }
 
+.remains-form-page h1,
+.remains-entry-form,
+.remains-form-page > .alert {
+  width: 100%;
+  max-width: 520px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
 .remains-form-page h1 {
-  margin: 0 0 28px;
+  margin: 0 auto 28px;
   color: #316db2;
   font-size: 33px;
   font-weight: 700;
@@ -689,6 +701,12 @@ input:focus-visible {
   scrollbar-color: #a2aab6 transparent;
 }
 
+.remains-add-scroll > fieldset:first-child {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
 .remains-add-fields {
   margin-top: 22px;
   padding-top: 20px;
@@ -713,7 +731,7 @@ input:focus-visible {
 .remains-add-video {
   display: block;
   width: 100%;
-  height: 128px;
+  height: 180px;
   margin-bottom: 9px;
   border-radius: 15px;
   object-fit: contain;
@@ -837,4 +855,168 @@ input:focus-visible {
   bottom: 77px;
   left: 24px;
   z-index: 12;
+}
+
+@media (max-width: 767px) {
+  .remains-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .remains-heading h1,
+  .remains-form-page h1 {
+    font-size: 28px;
+  }
+
+  .remains-feed-copy {
+    right: 150px;
+    max-height: calc(100% - 150px);
+  }
+
+  .remains-parameters {
+    width: 112px;
+  }
+}
+
+@media (max-width: 479px) {
+  body {
+    padding: 0;
+  }
+
+  .remains-app {
+    height: 100dvh;
+    min-height: 0;
+    border-radius: 0;
+  }
+
+  .remains-heading {
+    top: 24px;
+    right: 20px;
+    left: 20px;
+  }
+
+  .remains-heading h1,
+  .remains-form-page h1 {
+    font-size: 25px;
+  }
+
+  .remains-filter {
+    top: 115px;
+    right: 20px;
+    left: 20px;
+  }
+
+  .remains-filter .form-label {
+    font-size: 16px;
+  }
+
+  .remains-grid {
+    top: 220px;
+    bottom: calc(90px + env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .remains-card-image {
+    aspect-ratio: 1.8;
+  }
+
+  .remains-card .card-title {
+    font-size: 20px;
+  }
+
+  .remains-card .card-text p {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .remains-navbar.navbar {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    height: 56px;
+  }
+
+  .remains-tabs .nav-link {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  .remains-feed-copy {
+    right: 136px;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    left: 20px;
+    max-height: calc(100% - 132px - env(safe-area-inset-bottom));
+  }
+
+  .remains-feed-copy h1 {
+    font-size: 25px;
+  }
+
+  .remains-description {
+    font-size: 16px;
+  }
+
+  .remains-parameters {
+    right: 16px;
+    bottom: calc(100px + env(safe-area-inset-bottom));
+    gap: 20px;
+    width: 104px;
+  }
+
+  .remains-fact strong {
+    font-size: 15px;
+  }
+
+  .remains-fact span {
+    font-size: 12px;
+  }
+
+  .remains-next {
+    width: 44px;
+    height: 44px;
+  }
+
+  .remains-add-form {
+    top: 115px;
+    right: 20px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    left: 20px;
+    gap: 12px;
+  }
+
+  .remains-add-scroll > fieldset:first-child {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .remains-add-photo,
+  .remains-add-video {
+    height: 150px;
+  }
+
+  .remains-add-folder {
+    width: 44px;
+    height: 44px;
+  }
+
+  .remains-form-page {
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    padding: 24px 20px 16px;
+  }
+
+  .remains-entry-form .form-control,
+  .remains-add-fields .form-control {
+    font-size: 16px;
+  }
+
+  .remains-request-error {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 500px) and (min-width: 480px) {
+  .remains-app {
+    height: 560px;
+  }
 }

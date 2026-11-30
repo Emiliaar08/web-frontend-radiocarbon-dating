@@ -3,7 +3,7 @@ import type { PayloadAction } from '@reduxjs/toolkit'
 import { isAxiosError } from 'axios'
 import { getRequestMessage, isBackendUnavailable, remainsApi } from '../api/client'
 import type { BodyCreateRemainsDraftApiRemainsDraftPost, PublishRemainRequest } from '../api/RemainsApi'
-import { getNextRemain, toRemain } from '../modules/remains'
+import { getNextRemain, REMAINS_PAGES, toRemain } from '../modules/remains'
 import type { Remain } from '../modules/remains'
 import { REMAINS_MOCK } from '../modules/remains_mock'
 import type { RootState } from './index'
@@ -16,6 +16,9 @@ export const fetchRemainsGrid = createRemainsThunk(
   async (_: void, { getState, signal, rejectWithValue }) => {
     const { remains, researcher } = getState()
     const carbonMinimum = remains.carbonMinimum
+    if (REMAINS_PAGES) {
+      return REMAINS_MOCK.filter((remain) => (remain.carbon_14_pmc ?? 0) >= carbonMinimum)
+    }
     try {
       const { data } = await remainsApi.listRemains({ carbon_min: carbonMinimum }, { signal })
       return data.map(toRemain)
@@ -36,6 +39,11 @@ interface RemainsFeedQuery {
 export const fetchRemainsFeed = createRemainsThunk(
   'remains/fetchRemainsFeed',
   async (query: RemainsFeedQuery, { getState, signal, rejectWithValue }) => {
+    if (REMAINS_PAGES) {
+      if (query.remains_id === undefined) return REMAINS_MOCK[0]
+      if (query.next) return getNextRemain(REMAINS_MOCK, query.remains_id) ?? null
+      return REMAINS_MOCK.find((remain) => remain.id === query.remains_id) ?? null
+    }
     try {
       const { data } = await remainsApi.getRemainsFeed(query, { signal })
       return toRemain(data)

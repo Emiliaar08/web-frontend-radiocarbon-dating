@@ -6,6 +6,7 @@ import Form from 'react-bootstrap/Form'
 import { useNavigate } from 'react-router-dom'
 import { RemainsImage, RemainsVideo } from '../components/RemainsMedia'
 import type { Remain } from '../modules/remains'
+import { remainAsset } from '../modules/remains'
 import { useAppDispatch, useAppSelector } from '../store'
 import { createRemainsDraft, fetchRemainsDraft, publishRemains } from '../store/remainsSlice'
 
@@ -55,7 +56,7 @@ function RemainsFilePicker({ id, label, accept, onSelect }: RemainsFilePickerPro
         onChange={(event) => onSelect(event.currentTarget.files?.[0] ?? null)}
       />
       <label className="remains-add-folder" htmlFor={id} title={label}>
-        <img src="/remains/folder.webp" alt="" />
+        <img src={remainAsset('folder.webp')} alt="" />
       </label>
     </div>
   )

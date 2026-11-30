@@ -4,4 +4,6 @@ dist/
 .DS_Store
 .env.local
 .env.*.local
+.certs/
+*.key
 notes.md

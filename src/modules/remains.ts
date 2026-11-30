@@ -13,8 +13,14 @@ export interface Remain {
   is_mine: boolean
 }
 
-export const DEFAULT_REMAIN_IMAGE = '/remains/wood.jpg'
-export const DEFAULT_REMAIN_VIDEO = '/remains/wood-video.mp4'
+export const REMAINS_PAGES = import.meta.env.MODE === 'pages'
+
+export function remainAsset(name: string) {
+  return `${import.meta.env.BASE_URL}remains/${name}`
+}
+
+export const DEFAULT_REMAIN_IMAGE = remainAsset('wood.jpg')
+export const DEFAULT_REMAIN_VIDEO = remainAsset('wood-video.mp4')
 
 export function formatCarbon14(value: number) {
   return value.toLocaleString('ru-RU', { maximumFractionDigits: 3 })

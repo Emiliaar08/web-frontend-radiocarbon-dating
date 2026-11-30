@@ -4,6 +4,7 @@ import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { getRequestMessage, researchersApi } from '../api/client'
 import { useAppDispatch, useAppSelector } from '../store'
 import { researcherRequestFailed, researcherRequestStarted, researcherSignedOut } from '../store/researcherSlice'
+import { REMAINS_PAGES } from '../modules/remains'
 
 export function RemainsNavbar() {
   const { pathname } = useLocation()
@@ -36,7 +37,9 @@ export function RemainsNavbar() {
         <Nav.Link as={NavLink} to="/remains" end>Плитка</Nav.Link>
         {researcher
           ? <Nav.Link as="button" type="button" title={'Выйти из аккаунта ' + researcher.username} onClick={() => void signOut()}>Выход</Nav.Link>
-          : <Nav.Link as={NavLink} to="/researchers/sign-in">Вход</Nav.Link>}
+          : REMAINS_PAGES
+            ? <Nav.Link as="button" type="button" disabled title="Вход доступен при локальном запуске с бэкендом">Вход</Nav.Link>
+            : <Nav.Link as={NavLink} to="/researchers/sign-in">Вход</Nav.Link>}
       </Nav>
     </Navbar>
   )

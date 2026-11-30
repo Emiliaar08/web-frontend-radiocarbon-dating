@@ -3,7 +3,7 @@ import Button from 'react-bootstrap/Button'
 import { ArrowLeft, ArrowRight, Heart } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { RemainsImage, RemainsVideo } from '../components/RemainsMedia'
-import { formatAnalysisTime, formatCarbon14 } from '../modules/remains'
+import { formatAnalysisTime, formatCarbon14, remainAsset } from '../modules/remains'
 import type { Remain } from '../modules/remains'
 import { useAppDispatch, useAppSelector } from '../store'
 import { fetchRemainsFeed, likeRemain } from '../store/remainsSlice'
@@ -125,12 +125,12 @@ function RemainInFeed({ remain, onNext, onLike }: RemainInFeedProps) {
           </div>
         )}
         <div className="remains-fact">
-          <img src="/remains/flask.png" alt="" />
+          <img src={remainAsset('flask.png')} alt="" />
           <strong>{remain.carbon_14_pmc === null ? '—' : formatCarbon14(remain.carbon_14_pmc) + ' pMC'}</strong>
           <span>Содержание C-14</span>
         </div>
         <div className="remains-fact">
-          <img src="/remains/watch.png" alt="" />
+          <img src={remainAsset('watch.png')} alt="" />
           <strong>{remain.analysis_time_days === null ? '—' : formatAnalysisTime(remain.analysis_time_days)}</strong>
           <span>Время анализа</span>
         </div>
