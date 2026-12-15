@@ -1,3 +1,4 @@
+// хранит состояние пользователя
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 
@@ -23,21 +24,21 @@ const researcherSlice = createSlice({
   name: 'researcher',
   initialState,
   reducers: {
-    researcherRequestStarted(state) {
+    researcherRequestStarted(state) { // вкл ожидание и очищает прошлую ошибку
       state.pending = true
       state.error = null
     },
-    researcherSignedIn(_state, action: PayloadAction<Researcher>): ResearcherState {
+    researcherSignedIn(_state, action: PayloadAction<Researcher>): ResearcherState { // сохр пользователя
       return { ...initialState, researcher: action.payload }
     },
-    researcherSignedOut(): ResearcherState {
+    researcherSignedOut(): ResearcherState { // возвращает гостя
       return initialState
     },
-    researcherRequestFailed(state, action: PayloadAction<string>) {
+    researcherRequestFailed(state, action: PayloadAction<string>) { // выкл ожидание и сохраняет ошибку
       state.pending = false
       state.error = action.payload
     },
-    clearResearcherError(state) {
+    clearResearcherError(state) { // убирает сообщение об ошибке
       state.error = null
     },
   },

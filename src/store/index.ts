@@ -1,3 +1,4 @@
+// создает общее хранилище Redux
 import { configureStore } from '@reduxjs/toolkit'
 import { useDispatch, useSelector } from 'react-redux'
 import { remainsReducer } from './remainsSlice'

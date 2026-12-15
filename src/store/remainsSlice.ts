@@ -1,3 +1,4 @@
+// общее состояние останков и асинхронные операции
 import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { isAxiosError } from 'axios'

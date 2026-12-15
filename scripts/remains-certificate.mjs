@@ -1,6 +1,6 @@
 import { createCA, createCert } from 'mkcert'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { networkInterfaces } from 'node:os'
+import { hostname, networkInterfaces } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const directory = new URL('../.certs/', import.meta.url)
@@ -22,10 +22,13 @@ writeFileSync(caCertificate, ca.cert)
 const addresses = Object.values(networkInterfaces()).flat()
   .filter((address) => address?.family === 'IPv4' && !address.internal)
   .map((address) => address.address)
-const domains = ['localhost', '127.0.0.1', '::1', ...new Set(addresses)]
+const localDomain = `${hostname().replace(/\.local$/i, '')}.local`
+const domains = ['localhost', localDomain, '127.0.0.1', '::1', ...new Set(addresses)]
 const certificate = await createCert({ ca, domains, validity: 365 })
 writeFileSync(new URL('cert.key', directory), certificate.key, { mode: 0o600 })
 writeFileSync(new URL('cert.crt', directory), certificate.cert + ca.cert)
 console.log('Сертификат создан. Локальное приложение: https://localhost:3000')
+console.log(`Адрес по имени компьютера в одной сети: https://${localDomain}:3000`)
 for (const address of new Set(addresses)) console.log(`В локальной сети: https://${address}:3000`)
 console.log(`Корневой сертификат для доверия на своих устройствах: ${fileURLToPath(caCertificate)}`)
+console.log('После смены Wi-Fi перезапустите npm run dev:https. Корневой сертификат на iPhone повторно устанавливать не нужно.')

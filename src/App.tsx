@@ -1,3 +1,4 @@
+// определяет какую страницу показать
 import { useEffect } from 'react'
 import Alert from 'react-bootstrap/Alert'
 import Spinner from 'react-bootstrap/Spinner'
