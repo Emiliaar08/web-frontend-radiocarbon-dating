@@ -9,6 +9,19 @@ const axiosOptions = {
 export const remainsApi = new Api(axiosOptions).api
 export const researchersApi = axios.create(axiosOptions)
 
+let feedPreparation: Promise<void> | undefined
+
+export function prepareRemainsFeed() {
+  feedPreparation ??= remainsApi.prepareRemainsFeed().then(
+    () => {},
+    (error: unknown) => {
+      feedPreparation = undefined
+      throw error
+    },
+  )
+  return feedPreparation
+}
+
 export function getRequestMessage(error: unknown, fallback: string) {
   if (!isAxiosError<{ detail?: string }>(error)) return fallback
 

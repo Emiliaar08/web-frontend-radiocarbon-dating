@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice, isAnyOf } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import { isAxiosError } from 'axios'
-import { getRequestMessage, isBackendUnavailable, remainsApi } from '../api/client'
+import { getRequestMessage, isBackendUnavailable, prepareRemainsFeed, remainsApi } from '../api/client'
 import type { BodyCreateRemainsDraftApiRemainsDraftPost, PublishRemainRequest } from '../api/RemainsApi'
 import { getNextRemain, REMAINS_PAGES, toRemain } from '../modules/remains'
 import type { Remain } from '../modules/remains'
@@ -11,20 +11,28 @@ import { researcherSignedIn, researcherSignedOut } from './researcherSlice'
 
 const createRemainsThunk = createAsyncThunk.withTypes<{ state: RootState; rejectValue: string }>()
 
+export const REMAINS_PAGE_SIZE = 12
+
+function mockRemainsPage(carbonMinimum: number, page: number) {
+  const remains = REMAINS_MOCK.filter((remain) => (remain.carbon_14_pmc ?? 0) >= carbonMinimum)
+  const offset = (page - 1) * REMAINS_PAGE_SIZE
+  return { data: remains.slice(offset, offset + REMAINS_PAGE_SIZE), total: remains.length }
+}
+
 export const fetchRemainsGrid = createRemainsThunk(
   'remains/fetchRemainsGrid',
   async (_: void, { getState, signal, rejectWithValue }) => {
-    const { remains, researcher } = getState()
-    const carbonMinimum = remains.carbonMinimum
-    if (REMAINS_PAGES) {
-      return REMAINS_MOCK.filter((remain) => (remain.carbon_14_pmc ?? 0) >= carbonMinimum)
-    }
+    const { remains: { carbonMinimum, page }, researcher } = getState()
+    if (REMAINS_PAGES) return mockRemainsPage(carbonMinimum, page)
     try {
-      const { data } = await remainsApi.listRemains({ carbon_min: carbonMinimum }, { signal })
-      return data.map(toRemain)
+      const { data } = await remainsApi.listRemainsPage(
+        { carbon_min: carbonMinimum, page, limit: REMAINS_PAGE_SIZE },
+        { signal },
+      )
+      return { data: data.data.map(toRemain), total: data.total }
     } catch (error) {
       if (!signal.aborted && !researcher.researcher && isBackendUnavailable(error)) {
-        return REMAINS_MOCK.filter((remain) => (remain.carbon_14_pmc ?? 0) >= carbonMinimum)
+        return mockRemainsPage(carbonMinimum, page)
       }
       return rejectWithValue(getRequestMessage(error, 'Не удалось загрузить останки.'))
     }
@@ -45,6 +53,8 @@ export const fetchRemainsFeed = createRemainsThunk(
       return REMAINS_MOCK.find((remain) => remain.id === query.remains_id) ?? null
     }
     try {
+      await prepareRemainsFeed()
+      signal.throwIfAborted()
       const { data } = await remainsApi.getRemainsFeed(query, { signal })
       return toRemain(data)
     } catch (error) {
@@ -134,6 +144,8 @@ function remainsResult<T>(data: T): RemainsResult<T> {
 interface RemainsState {
   carbonValue: number
   carbonMinimum: number
+  page: number
+  total: number
   grid: RemainsResult<Remain[]>
   feed: RemainsResult<Remain | null>
   draft: RemainsResult<Remain | null>
@@ -143,6 +155,8 @@ interface RemainsState {
 const initialState: RemainsState = {
   carbonValue: 0,
   carbonMinimum: 0,
+  page: 1,
+  total: 0,
   grid: remainsResult([]),
   feed: remainsResult(null),
   draft: remainsResult(null),
@@ -177,6 +191,10 @@ const remainsSlice = createSlice({
     applyCarbonFilter(state, action: PayloadAction<number>) {
       state.carbonValue = action.payload
       state.carbonMinimum = action.payload
+      state.page = 1
+    },
+    setRemainsPage(state, action: PayloadAction<number>) {
+      state.page = action.payload
     },
     clearRemainMutationError(state) {
       state.mutation.error = null
@@ -188,10 +206,16 @@ const remainsSlice = createSlice({
         ...initialState,
         carbonValue: state.carbonValue,
         carbonMinimum: state.carbonMinimum,
+        page: state.page,
       }))
       .addCase(researcherSignedOut, () => initialState)
       .addCase(fetchRemainsGrid.pending, (state, { meta }) => startRequest(state.grid, meta.requestId))
-      .addCase(fetchRemainsGrid.fulfilled, (state, { meta, payload }) => finishRequest(state.grid, meta.requestId, payload))
+      .addCase(fetchRemainsGrid.fulfilled, (state, { meta, payload }) => {
+        if (state.grid.requestId !== meta.requestId) return
+        finishRequest(state.grid, meta.requestId, payload.data)
+        state.total = payload.total
+        state.page = Math.min(state.page, Math.max(1, Math.ceil(state.total / REMAINS_PAGE_SIZE)))
+      })
       .addCase(fetchRemainsGrid.rejected, (state, { meta, payload }) => failRequest(state.grid, meta.requestId, payload))
       .addCase(fetchRemainsFeed.pending, (state, { meta }) => startRequest(state.feed, meta.requestId))
       .addCase(fetchRemainsFeed.fulfilled, (state, { meta, payload }) => finishRequest(state.feed, meta.requestId, payload))
@@ -225,5 +249,5 @@ const remainsSlice = createSlice({
   },
 })
 
-export const { setCarbonValue, applyCarbonFilter, clearRemainMutationError } = remainsSlice.actions
+export const { setCarbonValue, applyCarbonFilter, setRemainsPage, clearRemainMutationError } = remainsSlice.actions
 export const remainsReducer = remainsSlice.reducer

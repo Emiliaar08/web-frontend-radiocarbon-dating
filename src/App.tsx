@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import Alert from 'react-bootstrap/Alert'
 import Spinner from 'react-bootstrap/Spinner'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { prepareRemainsFeed } from './api/client'
+import { REMAINS_PAGES } from './modules/remains'
 import { RemainsNavbar } from './components/RemainsNavbar'
 import { RemainsDraft } from './pages/RemainsDraft'
 import { RemainsFeed } from './pages/RemainsFeed'
@@ -19,6 +21,12 @@ function App() {
   const pending = useAppSelector(selectIsPending)
   const isFeed = pathname === '/remains/feed' || pathname.startsWith('/remains/feed/')
   const error = mutation.error ?? (pathname === '/researchers/sign-in' ? null : researcherError)
+
+  useEffect(() => {
+    if (!REMAINS_PAGES) void prepareRemainsFeed().catch(() => {
+      // The feed request retries preparation and reports failures when opened.
+    })
+  }, [])
 
   useEffect(() => {
     const title = isFeed ? feed.data?.title ?? 'Лента останков'

@@ -58,6 +58,18 @@ export interface HTTPValidationError {
   detail?: ValidationError[];
 }
 
+/** RemainsPage */
+export interface RemainsPage {
+  /** Data */
+  data: RemainResponse[];
+  /** Total */
+  total: number;
+  /** Page */
+  page: number;
+  /** Limit */
+  limit: number;
+}
+
 /** Body_create_remains_draft_api_remains_draft_post */
 export interface BodyCreateRemainsDraftApiRemainsDraftPost {
   /**
@@ -298,7 +310,7 @@ export class Api<
 > extends HttpClient<SecurityDataType> {
   api = {
     /**
-     * @description Публичный список с фильтрами по названию и содержанию C-14. Если передана cookie, в ответе также вычисляются признаки автора и лайка.
+     * No description
      *
      * @tags Останки
      * @name ListRemains
@@ -337,11 +349,73 @@ export class Api<
       }),
 
     /**
-     * @description Публично возвращает первую опубликованную запись, запись по ID либо следующую запись при next=true.
+     * No description
+     *
+     * @tags Останки
+     * @name ListRemainsPage
+     * @summary Получить страницу опубликованных останков
+     * @request GET:/api/remains/page
+     * @response `200` `RemainsPage` Successful Response
+     * @response `422` `HTTPValidationError` Validation Error
+     */
+    listRemainsPage: (
+      query?: {
+        /**
+         * Carbon Min
+         * @default "0"
+         */
+        carbon_min?: number | string;
+        /** Carbon Max */
+        carbon_max?: number | string | null;
+        /** Title */
+        title?: string | null;
+        /**
+         * Page
+         * @min 1
+         * @max 2147483647
+         * @default 1
+         */
+        page?: number;
+        /**
+         * Limit
+         * @min 1
+         * @max 100
+         * @default 12
+         */
+        limit?: number;
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<RemainsPage, HTTPValidationError>({
+        path: `/api/remains/page`,
+        method: "GET",
+        query: query,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @tags Останки
+     * @name PrepareRemainsFeed
+     * @summary Подготовить случайную ленту для браузера
+     * @request POST:/api/remains/feed/session
+     * @response `204` `void` Successful Response
+     */
+    prepareRemainsFeed: (params: RequestParams = {}) =>
+      this.request<void, any>({
+        path: `/api/remains/feed/session`,
+        method: "POST",
+        ...params,
+      }),
+
+    /**
+     * No description
      *
      * @tags Останки
      * @name GetRemainsFeed
-     * @summary Получить останок для ленты
+     * @summary Получить останок из случайной ленты или по ID
      * @request GET:/api/remains/feed
      * @response `200` `RemainResponse` Successful Response
      * @response `422` `HTTPValidationError` Validation Error

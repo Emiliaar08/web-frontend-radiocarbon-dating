@@ -213,6 +213,23 @@ input:focus-visible {
   scrollbar-color: #c7d5e7 transparent;
 }
 
+.remains-grid-page.has-pagination .remains-grid {
+  bottom: 136px;
+}
+
+.remains-pagination {
+  position: absolute;
+  right: 20px;
+  bottom: 91px;
+  left: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.remains-pagination .pagination {
+  margin: 0;
+}
+
 .remains-card.card {
   display: block;
   position: relative;
@@ -915,6 +932,14 @@ input:focus-visible {
     bottom: calc(90px + env(safe-area-inset-bottom));
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
+  }
+
+  .remains-grid-page.has-pagination .remains-grid {
+    bottom: calc(128px + env(safe-area-inset-bottom));
+  }
+
+  .remains-pagination {
+    bottom: calc(85px + env(safe-area-inset-bottom));
   }
 
   .remains-card-image {
